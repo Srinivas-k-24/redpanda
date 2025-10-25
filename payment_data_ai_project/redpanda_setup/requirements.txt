@@ -1,0 +1,4 @@
+confluent-kafka[avro]
+pydantic==2.4.2
+shared
+shared.models

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    container_name: redpanda-broker
+    command:
+      - redpanda
+      - start
+      - --smp 1
+      - --memory 1G
+      - --set redpanda.auto_create_topics_enabled=true
+      # REMOVED: - --set rpk.enable_usage_data=false # This line caused the error
+      - --kafka-addr 0.0.0.0:9092
+      - --advertise-kafka-addr localhost:9092
+    ports:
+      - "9092:9092" # Kafka API
+      - "9901:9901" # Admin API
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+      - ./scripts:/scripts # Mount the scripts directory
+    networks:
+      - redpanda-net
+
+networks:
+  redpanda-net:
+    driver: bridge
+
+volumes:
+  redpanda-data:
+    driver: local

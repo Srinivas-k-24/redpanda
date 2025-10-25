@@ -1,0 +1,28 @@
+version: "3.7"
+services:
+  redpanda-0:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    container_name: redpanda-0
+    ports:
+      # Kafka API port
+      - "19092:19092"
+      # rpk API port
+      - "9644:9644"
+    command:
+      - redpanda
+      - start
+      - --node-id 0
+      - --smp 1 # Use 1 core
+      - --memory 1G # Limit memory
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda-0:9092,external://localhost:19092
+      - --rpc-addr 0.0.0.0:33145
+      - --advertise-rpc-addr redpanda-0:33145
+      - --default-log-level=info
+    volumes:
+      # Persistent storage for Redpanda data (optional but recommended)
+      - redpanda-0-data:/var/lib/redpanda/data
+
+volumes:
+  redpanda-0-data:

@@ -1,0 +1,12 @@
+streamlit
+langchain
+langchain-experimental
+openai
+sqlalchemy
+psycopg2-binary
+python-dotenv
+sqlalchemy
+dotenv  
+langchain-community
+langchain-openai    
+langchain-core

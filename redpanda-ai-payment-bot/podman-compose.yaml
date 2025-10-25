@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  # 1. Redpanda Service
+  redpanda:
+    image: docker.io/redpandadata/redpanda:latest
+    container_name: redpanda-0
+    command:
+      - redpanda
+      - start
+      - --smp
+      - '1'
+      # ... (Rest of the redpanda command from previous response)
+    ports:
+      - '19092:19092' # Kafka API for external clients
+      - '9092:9092'
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q healthy"]
+      # ...
+
+  # 2. PostgreSQL Service (for SQL querying)
+  postgres:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: payment_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql  # Initializes DB schema!
+    # ... (Rest of the postgres configuration)
+
+volumes:
+  postgres_data:
