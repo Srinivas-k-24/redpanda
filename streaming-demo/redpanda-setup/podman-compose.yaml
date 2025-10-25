@@ -1,0 +1,29 @@
+# redpanda-setup/docker-compose.yaml
+version: '3.8'
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.1 # Or v23.3.3 as you pulled
+    command:
+      - redpanda
+      - start
+      - --smp 1 # Number of cores to use
+      - --memory 1G # Amount of memory to use
+      - --node-id 0
+      - --set redpanda.auto_create_topics_enabled=true
+      - --set redpanda.default_topic_replication_factor=1
+      - --set redpanda.default_topic_partitions=1
+      - --overprovisioned
+      - --kafka-addr 0.0.0.0:9092 # Listen on all interfaces inside the container
+      - --rpc-addr 0.0.0.0:33145 # Redpanda's internal RPC port
+      - --advertise-kafka-addr localhost:9092 # Advertise this to clients on the host
+    ports:
+      - "9092:9092" # Map container's 9092 to host's 9092
+      - "33145:33145" # Map container's 33145 to host's 33145
+      - "9644:9644" # Admin API port (optional, for management)
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data # Persistent storage for Redpanda data
+    container_name: redpanda-broker
+
+volumes:
+  redpanda-data:
